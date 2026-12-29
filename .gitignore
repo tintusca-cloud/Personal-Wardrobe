@@ -1,0 +1,8 @@
+node_modules
+dist
+dev-dist
+*.local
+.claude
+# Never commit personal wardrobe photos or backups
+*.zip
+tmp-*
