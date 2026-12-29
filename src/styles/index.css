@@ -1,0 +1,22 @@
+@import '@fontsource/cormorant-garamond/latin-400.css';
+@import '@fontsource/cormorant-garamond/latin-500.css';
+@import '@fontsource/cormorant-garamond/latin-600.css';
+@import '@fontsource/cormorant-garamond/latin-400-italic.css';
+@import '@fontsource/inter/latin-400.css';
+@import '@fontsource/inter/latin-500.css';
+@import '@fontsource/inter/latin-600.css';
+@tailwind base; @tailwind components; @tailwind utilities;
+
+:root { --sat: env(safe-area-inset-top); --sab: env(safe-area-inset-bottom); }
+html, body, #root { min-height: 100%; background: #F6F3EE; }
+body { font-family: Inter, system-ui, sans-serif; color: #1F1F1D; -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none; -webkit-font-smoothing: antialiased; }
+button { touch-action: manipulation; }
+.eyebrow { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: #7C776E; }
+.pb-nav { padding-bottom: calc(84px + var(--sab)); }
+.pt-safe { padding-top: var(--sat); }
+.fade-in { animation: fade .35s ease both; }
+@keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes slidein { from { transform: translateX(-100%); } to { transform: none; } }
+.no-scrollbar::-webkit-scrollbar { display: none; } .no-scrollbar { scrollbar-width: none; }
+@keyframes up { from { transform: translate(-50%, 100%); } to { transform: translate(-50%, 0); } }
+input, textarea, select { border-radius: 0; }
