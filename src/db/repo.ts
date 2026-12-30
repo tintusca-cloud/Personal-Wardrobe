@@ -2,6 +2,7 @@ import { db } from './schema';
 import type { Brand, Item, ItemImage, MaterialRec, Outfit, OutfitPiece } from './schema';
 import { normKey, tidy, titleCase, uid } from '../lib/util';
 import { UNSPECIFIED } from './seed';
+import { tr } from '../lib/i18n';
 
 // ---- Brands / materials (case-insensitive dedupe) ---------------------------------------------
 export async function getOrCreateBrand(name: string): Promise<Brand | undefined> {
@@ -202,7 +203,7 @@ export async function saveOutfit(id: string | undefined, meta: OutfitMeta, piece
   const now = Date.now();
   const prev = id ? await db.outfits.get(id) : undefined;
   const o: Outfit = {
-    id: prev?.id ?? uid(), name: tidy(meta.name) || 'Untitled outfit', occasionIds: meta.occasionIds, seasons: meta.seasons,
+    id: prev?.id ?? uid(), name: tidy(meta.name) || tr('Untitled outfit'), occasionIds: meta.occasionIds, seasons: meta.seasons,
     notes: meta.notes, favorite: meta.favorite ?? prev?.favorite ?? 0, pieces, createdAt: prev?.createdAt ?? now, updatedAt: now, sample: prev?.sample,
   };
   await db.transaction('rw', db.outfits, db.previews, async () => { await db.outfits.put(o); await db.previews.put({ id: o.id, blob: preview }); });

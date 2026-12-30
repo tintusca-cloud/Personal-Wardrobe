@@ -10,7 +10,7 @@ export async function saveTrip(id: string | undefined, v: TripInput): Promise<st
   const t: Trip = {
     id: prev?.id ?? uid(), name: tidy(v.name), destination: tidy(v.destination ?? '') || undefined, startDate: v.startDate || undefined, endDate: v.endDate || undefined,
     cover: v.cover === null ? undefined : v.cover ?? prev?.cover, itemIds: prev?.itemIds ?? [], packed: prev?.packed ?? [], outfitIds: prev?.outfitIds ?? [],
-    createdAt: prev?.createdAt ?? now, updatedAt: now, sample: prev?.sample,
+    createdAt: prev?.createdAt ?? now, updatedAt: now, sample: prev?.sample, archived: prev?.archived,
   };
   await db.trips.put(t); return t.id;
 }
@@ -53,9 +53,10 @@ export async function duplicateTrip(id: string): Promise<string | undefined> {
     if (o.tripId === id) { const c = await duplicateOutfit(oid); if (c) { await db.outfits.update(c, { tripId: nid, name: o.name }); outfitIds.push(c); } }
     else outfitIds.push(oid);
   }
-  await db.trips.add({ ...t, id: nid, name: t.name + ' (copy)', packed: [], outfitIds, createdAt: Date.now(), updatedAt: Date.now(), sample: undefined });
+  await db.trips.add({ ...t, id: nid, name: t.name + ' (copy)', packed: [], archived: false, outfitIds, createdAt: Date.now(), updatedAt: Date.now(), sample: undefined });
   return nid;
 }
+export const setTripArchived = (id: string, archived: boolean) => db.trips.update(id, { archived, updatedAt: Date.now() });
 export async function deleteTrip(id: string) {
   const t = await db.trips.get(id); if (!t) return;
   for (const oid of t.outfitIds) if ((await db.outfits.get(oid))?.tripId === id) await deleteOutfit(oid);

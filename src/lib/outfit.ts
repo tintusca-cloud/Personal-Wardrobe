@@ -2,6 +2,7 @@ import { db } from '../db/schema';
 import type { Item, OutfitPiece } from '../db/schema';
 import { createStore } from './store';
 import { listJoin } from './util';
+import { tr } from './i18n';
 
 export const CW = 1000, CH = 1250, BOX = 420;
 export const baseSize = (w: number, h: number) => (w >= h ? { w: BOX, h: (BOX * h) / w } : { w: (BOX * w) / h, h: BOX });
@@ -62,5 +63,5 @@ export async function renderPreview(pieces: OutfitPiece[], meta: Map<string, Met
 
 export function locationWarning(itemIds: string[], items: Map<string, Item | undefined>, locName: (id: string) => string | undefined) {
   const names = [...new Set(itemIds.map((id) => items.get(id)).filter(Boolean).map((i) => locName(i!.locationId)).filter(Boolean) as string[])];
-  return names.length > 1 ? `This outfit contains items in ${listJoin(names)}.` : undefined;
+  return names.length > 1 ? tr('This outfit contains items in {places}.', { places: listJoin(names) }) : undefined;
 }

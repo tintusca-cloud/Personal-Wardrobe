@@ -21,7 +21,7 @@ const G: Record<string, (c: string) => string> = {
 const SAMPLES: { n: string; g: keyof typeof G; col: string; colorId: string; brand: string; cat: string; sub: string; size: string; loc: string; mat: [string, number][]; season: string[] }[] = [
   { n: 'Boxy cotton tee', g: 'tee', col: '#F1EEE6', colorId: 'col_cream', brand: 'COS', cat: 'tops', sub: 't_shirts', size: 'M', loc: 'london', mat: [['Cotton', 100]], season: ['Summer'] },
   { n: 'Poplin shirt', g: 'shirt', col: '#BCD0E6', colorId: 'col_light_blue', brand: 'Arket', cat: 'tops', sub: 'shirts', size: 'S', loc: 'milan', mat: [['Cotton', 100]], season: ['Spring', 'Summer'] },
-  { n: 'Merino crew sweater', g: 'sweater', col: '#7B6A58', colorId: 'col_brown', brand: 'Massimo Dutti', cat: 'knitwear', sub: 'sweaters', size: 'M', loc: 'london', mat: [['Merino wool', 100]], season: ['Autumn', 'Winter'] },
+  { n: 'Merino crew jumper', g: 'sweater', col: '#7B6A58', colorId: 'col_brown', brand: 'Massimo Dutti', cat: 'knitwear', sub: 'sweaters', size: 'M', loc: 'london', mat: [['Merino wool', 100]], season: ['Autumn', 'Winter'] },
   { n: 'Pleated trousers', g: 'trousers', col: '#3A3A3A', colorId: 'col_charcoal', brand: 'COS', cat: 'bottoms', sub: 'trousers', size: 'UK 10', loc: 'london', mat: [['Wool', 70], ['Polyester', 30]], season: ['Autumn', 'Winter'] },
   { n: 'Straight-leg jeans', g: 'jeans', col: '#4C6A93', colorId: 'col_blue', brand: 'Levi’s', cat: 'bottoms', sub: 'jeans', size: 'W28 L30', loc: 'milan', mat: [['Cotton', 100]], season: ['All-season'] },
   { n: 'Slip dress', g: 'dress', col: '#6E2233', colorId: 'col_burgundy', brand: 'Arket', cat: 'dresses_and_jumpsuits', sub: 'dresses', size: 'S', loc: 'milan', mat: [['Silk', 100]], season: ['Summer'] },
@@ -50,7 +50,7 @@ export async function loadSampleData() {
     const mats = [];
     for (const [m, pct] of s.mat) mats.push({ materialId: (await getOrCreateMaterial(m))!.id, percent: pct });
     const id = uid(), imgId = uid(), now = Date.now() - ids.length * 1000;
-    const item: Item = { id, name: s.n, categoryId: 'cat_' + s.cat, subcategoryId: `cat_${s.cat}__${s.sub}`, brandId: brand?.id, size: s.size, colorIds: [s.colorId], materials: mats, locationId: 'loc_' + s.loc, seasons: s.season, archived: ids.length >= 9 ? 1 : 0, archivedAt: ids.length >= 9 ? now : undefined, archiveReason: ids.length >= 9 ? (ids.length === 9 ? 'Not wearing it this season' : 'No longer my style') : undefined, mainImageId: imgId, createdAt: now, updatedAt: now, sample: true };
+    const item: Item = { id, name: s.n, categoryId: s.cat === 'knitwear' ? 'cat_tops' : 'cat_' + s.cat, subcategoryId: `cat_${s.cat}__${s.sub}`, brandId: brand?.id, size: s.size, colorIds: [s.colorId], materials: mats, locationId: 'loc_' + s.loc, seasons: s.season, archived: ids.length >= 9 ? 1 : 0, archivedAt: ids.length >= 9 ? now : undefined, archiveReason: ids.length >= 9 ? (ids.length === 9 ? 'Not wearing it this season' : 'No longer my style') : undefined, mainImageId: imgId, createdAt: now, updatedAt: now, sample: true };
     await db.transaction('rw', db.items, db.images, async () => { await db.items.add(item); await db.images.add({ id: imgId, itemId: id, order: 0, ...p }); });
     ids.push(id);
   }

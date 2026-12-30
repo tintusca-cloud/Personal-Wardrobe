@@ -43,7 +43,7 @@ export interface Outfit {
 }
 export interface Trip {
   id: string; name: string; destination?: string; startDate?: string; endDate?: string; cover?: Blob;
-  itemIds: string[]; packed: string[]; outfitIds: string[]; createdAt: number; updatedAt: number; sample?: boolean;
+  itemIds: string[]; packed: string[]; outfitIds: string[]; createdAt: number; updatedAt: number; sample?: boolean; archived?: boolean;
 }
 export interface OutfitPreview { id: string; blob: Blob } // id === outfit id
 export interface Setting { key: string; value: unknown }
@@ -81,6 +81,33 @@ export class WardrobeDB extends Dexie {
     });
     // v2: Trips. Purely additive, so existing wardrobe data is untouched.
     this.version(2).stores({ trips: 'id, createdAt, sample' });
+    // v3: new category structure (Upper/Lower body, Undergarments; Knitwear merged into Upper body). Items keep their categories.
+    this.version(3).stores({}).upgrade(async (tx) => {
+      const cats = tx.table('categories'), items = tx.table('items');
+      const get = (id: string) => cats.get(id);
+      const rename = async (id: string, from: string, to: string) => { const c = await get(id); if (c && c.name === from) await cats.update(id, { name: to }); };
+      await rename('cat_tops', 'Tops', 'Upper body'); await rename('cat_bottoms', 'Bottoms', 'Lower body');
+      if (await get('cat_knitwear')) {
+        for (const s of await cats.where('parentId').equals('cat_knitwear').toArray()) await cats.update(s.id, { parentId: 'cat_tops', order: 20 + s.order });
+        await rename('cat_knitwear__sweaters', 'Sweaters', 'Jumpers');
+        await items.where('categoryId').equals('cat_knitwear').modify({ categoryId: 'cat_tops' });
+        await cats.delete('cat_knitwear');
+      }
+      if (await get('cat_tops__polo_shirts')) {
+        await items.where('subcategoryId').equals('cat_tops__polo_shirts').modify({ subcategoryId: 'cat_tops__other_tops' });
+        await cats.delete('cat_tops__polo_shirts');
+      }
+      if (!(await get('cat_undergarments'))) {
+        await cats.add({ id: 'cat_undergarments', name: 'Undergarments', parentId: null, order: 7 });
+        for (const [i, n] of ['Socks', 'Bras', 'Underwear', 'Other'].entries()) await cats.add({ id: 'cat_undergarments__' + n.toLowerCase(), name: n, parentId: 'cat_undergarments', order: i });
+      }
+      const order = ['cat_tops', 'cat_bottoms', 'cat_dresses_and_jumpsuits', 'cat_outerwear', 'cat_shoes', 'cat_bags', 'cat_accessories', 'cat_undergarments', 'cat_other'];
+      for (const [i, id] of order.entries()) if (await get(id)) await cats.update(id, { order: i });
+      // Re-number Upper body subcategories in display order.
+      const subOrder = ['t_shirts', 'tank_tops', 'shirts', 'blouses', 'long_sleeve_tops'].map((x) => 'cat_tops__' + x)
+        .concat(['sweaters', 'cardigans', 'turtlenecks', 'hoodies', 'sweatshirts'].map((x) => 'cat_knitwear__' + x), ['cat_tops__other_tops']);
+      for (const [i, id] of subOrder.entries()) if (await get(id)) await cats.update(id, { order: i });
+    });
   }
 }
 

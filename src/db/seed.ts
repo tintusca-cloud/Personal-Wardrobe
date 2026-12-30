@@ -4,23 +4,27 @@ import type { Category, ColorRec, LocationRec, Occasion } from './schema';
 export const UNSPECIFIED = 'loc_unspecified';
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
 
-const TREE: [string, string[]][] = [
-  ['Tops', ['T-shirts', 'Tank tops', 'Shirts', 'Blouses', 'Polo shirts', 'Long-sleeve tops', 'Other tops']],
-  ['Knitwear', ['Sweaters', 'Cardigans', 'Turtlenecks', 'Hoodies', 'Sweatshirts']],
-  ['Bottoms', ['Trousers', 'Jeans', 'Shorts', 'Skirts', 'Leggings']],
-  ['Dresses and jumpsuits', ['Dresses', 'Jumpsuits', 'Playsuits']],
-  ['Outerwear', ['Blazers', 'Jackets', 'Coats', 'Trench coats', 'Puffer jackets', 'Vests']],
-  ['Shoes', ['Trainers', 'Boots', 'Loafers', 'Flats', 'Heels', 'Sandals']],
-  ['Bags', ['Handbags', 'Shoulder bags', 'Crossbody bags', 'Tote bags', 'Backpacks']],
-  ['Accessories', ['Belts', 'Scarves', 'Hats', 'Jewellery', 'Sunglasses', 'Other accessories']],
-  ['Other', ['Activewear', 'Swimwear', 'Loungewear', 'Other clothing']],
+// [id, name, [[subId, subName], ...]] – ids are stable so renames/migrations never detach items.
+const T = (root: string, names: string[]) => names.map((n) => [`${root}__${slug(n)}`, n] as [string, string]);
+const TREE: [string, string, [string, string][]][] = [
+  ['cat_tops', 'Upper body', [
+    ...T('cat_tops', ['T-shirts', 'Tank tops', 'Shirts', 'Blouses', 'Long-sleeve tops']),
+    ['cat_knitwear__sweaters', 'Jumpers'], ['cat_knitwear__cardigans', 'Cardigans'], ['cat_knitwear__turtlenecks', 'Turtlenecks'], ['cat_knitwear__hoodies', 'Hoodies'], ['cat_knitwear__sweatshirts', 'Sweatshirts'],
+    ...T('cat_tops', ['Other tops'])]],
+  ['cat_bottoms', 'Lower body', T('cat_bottoms', ['Trousers', 'Jeans', 'Shorts', 'Skirts', 'Leggings'])],
+  ['cat_dresses_and_jumpsuits', 'Dresses and jumpsuits', T('cat_dresses_and_jumpsuits', ['Dresses', 'Jumpsuits', 'Playsuits'])],
+  ['cat_outerwear', 'Outerwear', T('cat_outerwear', ['Blazers', 'Jackets', 'Coats', 'Trench coats', 'Puffer jackets', 'Vests'])],
+  ['cat_shoes', 'Shoes', T('cat_shoes', ['Trainers', 'Boots', 'Loafers', 'Flats', 'Heels', 'Sandals'])],
+  ['cat_bags', 'Bags', T('cat_bags', ['Handbags', 'Shoulder bags', 'Crossbody bags', 'Tote bags', 'Backpacks'])],
+  ['cat_accessories', 'Accessories', T('cat_accessories', ['Belts', 'Scarves', 'Hats', 'Jewellery', 'Sunglasses', 'Other accessories'])],
+  ['cat_undergarments', 'Undergarments', T('cat_undergarments', ['Socks', 'Bras', 'Underwear', 'Other'])],
+  ['cat_other', 'Other', T('cat_other', ['Activewear', 'Swimwear', 'Loungewear', 'Other clothing'])],
 ];
 export const defaultCategories = (): Category[] => {
   const out: Category[] = [];
-  TREE.forEach(([name, subs], i) => {
-    const id = 'cat_' + slug(name);
+  TREE.forEach(([id, name, subs], i) => {
     out.push({ id, name, parentId: null, order: i });
-    subs.forEach((s, j) => out.push({ id: `${id}__${slug(s)}`, name: s, parentId: id, order: j }));
+    subs.forEach(([sid, sname], j) => out.push({ id: sid, name: sname, parentId: id, order: j }));
   });
   return out;
 };

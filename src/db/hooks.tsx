@@ -3,6 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from './schema';
 import type { Brand, Category, ColorRec, Item, LocationRec, MaterialRec, Occasion } from './schema';
 import { releaseUrl, retainUrl } from '../lib/image';
+import { lang, trName } from '../lib/i18n';
 
 interface Lookups {
   ready: boolean;
@@ -25,21 +26,23 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const materials = useLiveQuery(() => db.materials.toArray());
   const locations = useLiveQuery(() => db.locations.toArray());
   const occasions = useLiveQuery(() => db.occasions.toArray());
+  const lg = lang.use((x) => x.lang);
   const value = useMemo<Lookups>(() => {
-    const cats = ord(categories);
+    const nm = <T extends { name: string }>(a: T[] | undefined) => (a ?? []).map((x) => ({ ...x, name: trName(x.name) }));
+    const cats = ord(nm(categories));
     const subs = new Map<string, Category[]>();
     cats.forEach((c) => c.parentId && subs.set(c.parentId, [...(subs.get(c.parentId) ?? []), c]));
-    const locs = ord(locations);
+    const locs = ord(nm(locations));
     return {
       ready: !!(categories && brands && colors && materials && locations && occasions),
       categories: cats, roots: cats.filter((c) => !c.parentId), catById: by(cats), subsOf: (id) => subs.get(id) ?? [],
       brands: [...(brands ?? [])].sort((a, b) => a.name.localeCompare(b.name)), brandById: by(brands ?? []),
-      colors: ord(colors), colorById: by(colors ?? []),
-      materials: [...(materials ?? [])].sort((a, b) => a.name.localeCompare(b.name)), materialById: by(materials ?? []),
+      colors: ord(nm(colors)), colorById: by(nm(colors)),
+      materials: nm(materials).sort((a, b) => a.name.localeCompare(b.name)), materialById: by(nm(materials)),
       locations: locs, locById: by(locs),
-      occasions: ord(occasions), occById: by(occasions ?? []),
+      occasions: ord(nm(occasions)), occById: by(nm(occasions)),
     };
-  }, [categories, brands, colors, materials, locations, occasions]);
+  }, [categories, brands, colors, materials, locations, occasions, lg]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

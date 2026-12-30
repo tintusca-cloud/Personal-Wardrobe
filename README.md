@@ -41,6 +41,8 @@ From now on, every time you upload changed files to the `main` branch, the site 
 
 > Important: the installed app has its **own storage**, separate from Safari. Anything you add while just browsing in Safari will not appear in the installed app. Always add clothes from the home-screen icon.
 
+**Language:** open the menu (☰) and tap the 🇬🇧 or 🇮🇹 flag above *Settings* to switch between English and Italian. **Archive** is also in the menu, below the categories.
+
 Everything starts empty except optional **sample data**: Settings → *Remove sample data* (or *Add sample data* to explore).
 
 ## Part 3 — Back up your wardrobe (please do this!)
@@ -92,3 +94,12 @@ npm run icons     # regenerate home-screen icons
 Structure: `src/db` (Dexie schema, repository, backup, trips, sample data) · `src/pages` (screens) · `src/components` (shared UI) · `src/lib` (images, filters, outfit canvas, PWA). Routing uses `#/` URLs so GitHub Pages needs no server rules. The build uses relative paths, so it works under `/wardrobe/` or any other repo name.
 
 **What is not built yet:** managing your own categories, locations and occasions from Settings (they are stored in the database and ready for it), multi-touch pinch on the outfit canvas, and a physical-iPhone test pass.
+
+## Background removal (cut-out photos)
+
+New photos (upload or camera) are offered a background removal step with a preview: compare with the original, retry (fast / high quality) or keep the original. The wand button on any photo in the edit screen does the same for existing images. Turn it off in Settings → Photos.
+
+- Runs fully on your phone using the free IMG.LY open-source model. Nothing is uploaded.
+- The first use downloads the model (about 44 MB standard, 88 MB high quality) from your own site; afterwards it works offline. Settings → Photos can pre-download it.
+- The model files are copied into the site at build time, so the published site is about 190 MB (well under GitHub Pages' 1 GB limit).
+- Licence note: `@imgly/background-removal` is AGPL-3.0. Fine for a personal app whose source is public on GitHub; keep the repository public.

@@ -1,3 +1,5 @@
+# Publishes the app (and ONLY the app) to GitHub Pages whenever you push to the main branch.
+# Your wardrobe data never goes through here: it lives on your phone.
 name: Deploy to GitHub Pages
 on:
   push:

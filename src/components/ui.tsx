@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 import { createStore } from '../lib/store';
 import { cx } from '../lib/util';
+import { useT } from '../lib/i18n';
 
 // ---- Toasts ----------------------------------------------------------------------------------
 const toasts = createStore<{ msg?: string; n: number }>({ n: 0 });
@@ -18,7 +19,7 @@ const asks = createStore<{ ask?: Ask }>({});
 export const confirmDialog = (title: string, body: string | undefined, ok: string, danger = true) =>
   new Promise<boolean>((resolve) => asks.set({ ask: { title, body, ok, danger, resolve } }));
 export function ConfirmHost() {
-  const a = asks.use((s) => s.ask);
+  const a = asks.use((s) => s.ask); const t = useT();
   if (!a) return null;
   const done = (v: boolean) => { a.resolve(v); asks.set({ ask: undefined }); };
   return (
@@ -28,7 +29,7 @@ export function ConfirmHost() {
         <h3 className="font-serif text-2xl leading-tight">{a.title}</h3>
         {a.body && <p className="text-[14px] text-mute mt-2 whitespace-pre-line">{a.body}</p>}
         <div className="flex gap-3 mt-6">
-          <button onClick={() => done(false)} className="flex-1 h-11 border border-line text-[14px]">Cancel</button>
+          <button onClick={() => done(false)} className="flex-1 h-11 border border-line text-[14px]">{t('Cancel')}</button>
           <button onClick={() => done(true)} className={cx('flex-1 h-11 text-[14px] text-paper', a.danger ? 'bg-danger' : 'bg-ink')}>{a.ok}</button>
         </div>
       </div>
@@ -38,6 +39,7 @@ export function ConfirmHost() {
 
 // ---- Bottom sheet ----------------------------------------------------------------------------
 export function Sheet({ open, onClose, title, children, tall, footer }: { open: boolean; onClose: () => void; title?: string; children: ReactNode; tall?: boolean; footer?: ReactNode }) {
+  const t = useT();
   useEffect(() => { if (open) { const o = document.body.style.overflow; document.body.style.overflow = 'hidden'; return () => { document.body.style.overflow = o; }; } }, [open]);
   if (!open) return null;
   return (
@@ -46,7 +48,7 @@ export function Sheet({ open, onClose, title, children, tall, footer }: { open: 
       <div className={cx('absolute bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-paper flex flex-col', tall ? 'h-[88%]' : 'max-h-[85%]')} style={{ animation: 'up .3s cubic-bezier(.2,.8,.2,1)' }}>
         <div className="flex items-center justify-between px-5 h-14 shrink-0 border-b border-line">
           <h3 className="font-serif text-2xl">{title}</h3>
-          <button onClick={onClose} aria-label="Close" className="p-2 -mr-2"><X size={20} /></button>
+          <button onClick={onClose} aria-label={t('Close')} className="p-2 -mr-2"><X size={20} /></button>
         </div>
         <div className="overflow-y-auto flex-1 px-5 py-4">{children}</div>
         {footer && <div className="px-5 pt-3 border-t border-line shrink-0" style={{ paddingBottom: 'calc(12px + env(safe-area-inset-bottom))' }}>{footer}</div>}
@@ -68,10 +70,11 @@ export function Field({ label, children, hint }: { label: string; children: Reac
 }
 export const inputCls = 'w-full h-11 px-3 bg-card outline-none text-[16px] placeholder:text-soft'; // 16px avoids iOS zoom on focus
 export function Header({ title, back, right }: { title: string; back?: () => void; right?: ReactNode }) {
+  const t = useT();
   return (
     <header className="sticky top-0 z-30 bg-paper/95 backdrop-blur pt-safe border-b border-line">
       <div className="h-14 flex items-center px-3 gap-1">
-        {back && <button onClick={back} aria-label="Back" className="p-2"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M15 5l-7 7 7 7" /></svg></button>}
+        {back && <button onClick={back} aria-label={t('Back')} className="p-2"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M15 5l-7 7 7 7" /></svg></button>}
         <h1 className="font-serif text-2xl flex-1 truncate pl-1">{title}</h1>{right}
       </div>
     </header>
