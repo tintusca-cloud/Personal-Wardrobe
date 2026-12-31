@@ -3,6 +3,8 @@ import type { Item, OutfitPiece } from '../db/schema';
 import { createStore } from './store';
 import { listJoin } from './util';
 import { tr } from './i18n';
+import { PHOTO_BOX, drawWarped } from './fit';
+import { modelSrc } from './models';
 
 export const CW = 1000, CH = 1250, BOX = 420;
 export const baseSize = (w: number, h: number) => (w >= h ? { w: BOX, h: (BOX * h) / w } : { w: (BOX * w) / h, h: BOX });
@@ -48,15 +50,18 @@ export function autoLayout(pieces: OutfitPiece[], meta: Map<string, Meta>, rootN
   return out.sort((a, b) => a.z - b.z).map((p, i) => ({ ...p, z: i }));
 }
 
-export async function renderPreview(pieces: OutfitPiece[], meta: Map<string, Meta>, W = 800): Promise<Blob> {
+export type Shown = OutfitPiece & { sy?: number; f1?: number };
+
+export async function renderPreview(pieces: Shown[], meta: Map<string, Meta>, W = 800, modelId?: string): Promise<Blob> {
   const k = W / CW; const c = document.createElement('canvas'); c.width = W; c.height = CH * k;
   const g = c.getContext('2d')!; g.fillStyle = '#F1EEE8'; g.fillRect(0, 0, c.width, c.height);
+  if (modelId) { const img = new Image(); img.src = modelSrc(modelId); await img.decode(); g.drawImage(img, PHOTO_BOX.x * k, 0, PHOTO_BOX.w * k, PHOTO_BOX.h * k); }
   for (const p of [...pieces].sort((a, b) => a.z - b.z)) {
     const m = meta.get(p.itemId); const rec = m?.imageId ? await db.images.get(m.imageId) : undefined; if (!m || !rec) continue;
     const bmp = await createImageBitmap(rec.full); const b = baseSize(m.w, m.h);
     g.save(); g.translate(p.x * k, p.y * k); g.rotate((p.rotation * Math.PI) / 180);
-    g.shadowColor = 'rgba(0,0,0,.14)'; g.shadowBlur = 14 * k; g.shadowOffsetY = 6 * k;
-    g.drawImage(bmp, (-b.w * p.scale * k) / 2, (-b.h * p.scale * k) / 2, b.w * p.scale * k, b.h * p.scale * k); g.restore(); bmp.close();
+    g.shadowColor = modelId ? 'rgba(0,0,0,.2)' : 'rgba(0,0,0,.14)'; g.shadowBlur = (modelId ? 5 : 14) * k; g.shadowOffsetY = (modelId ? 2 : 6) * k;
+    const dw = b.w * p.scale * k, dh = b.h * (p.sy ?? p.scale) * k; drawWarped(g, bmp, bmp.width, bmp.height, -dw / 2, -dh / 2, dw, dh, p.f1 ?? 1); g.restore(); bmp.close();
   }
   return new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('Preview failed'))), 'image/jpeg', 0.88));
 }

@@ -49,6 +49,8 @@ function bgModelPlugin(): Plugin {
       const out = path.join(root, 'dist', 'bg-model'); const m = manifest();
       fs.mkdirSync(out, { recursive: true });
       fs.writeFileSync(path.join(out, 'resources.json'), JSON.stringify(m));
+      const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+      fs.writeFileSync(path.join(root, 'dist', 'version.json'), JSON.stringify({ version: pkg.version, name: pkg.updateName ?? '' }));
       const hashes = new Set(Object.values(m).flatMap((v: any) => v.chunks.map((c: any) => c.hash as string)));
       for (const h of hashes) fs.copyFileSync(fs.existsSync(path.join(DATA, h)) ? path.join(DATA, h) : path.join(ORT, h), path.join(out, h));
     },
@@ -80,7 +82,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,woff2,woff,png,svg,ico,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,woff2,woff,png,svg,webp,ico,webmanifest}'],
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
         // The background-removal model is large: cache it the first time it is used, then it works offline.

@@ -35,7 +35,7 @@ export interface ItemImage {
 }
 
 /** Position of one wardrobe item on the styling canvas (logical 1000x1250 canvas). */
-export interface OutfitPiece { itemId: string; x: number; y: number; scale: number; rotation: number; z: number; flip?: boolean }
+export interface OutfitPiece { itemId: string; x: number; y: number; scale: number; rotation: number; z: number; flip?: boolean; fits?: Record<string, { dx: number; dy: number; w: number; l: number; rot: number; z?: number }> }
 
 export interface Outfit {
   id: string; name: string; occasionIds: string[]; seasons: string[]; notes?: string;

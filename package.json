@@ -1,7 +1,8 @@
 {
   "name": "wardrobe",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.4.0",
+  "updateName": "Photo models with body-fitted clothing",
   "type": "module",
   "scripts": {
     "dev": "vite --host",

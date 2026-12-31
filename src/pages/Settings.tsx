@@ -10,6 +10,8 @@ import { offlineCacheReady, pwa } from '../lib/pwa';
 import { Btn, Header, Sheet, confirmDialog, toast } from '../components/ui';
 import { fmtBytes, fmtDate, plural } from '../lib/util';
 import { BACKUP_REMIND_DAYS } from '../components/Banners';
+import { MODELS, modelSrc, DEFAULT_MODEL, modelId as toModelId } from '../lib/models';
+import { pref, setPref } from '../lib/store';
 import { autoBgEnabled, bgReady, MODEL_MB, preloadBg, setAutoBg, type BgQuality } from '../lib/bgremoval';
 import { useT } from '../lib/i18n';
 
@@ -27,6 +29,7 @@ export default function Settings() {
   const [offline, setOffline] = useState<boolean>();
   const flag = pwa.use((s) => s.offlineReady);
   const [busy, setBusy] = useState(''); const [pending, setPending] = useState<ParsedBackup>();
+  const [model, setModel] = useState<string>(toModelId(pref<string>('model', DEFAULT_MODEL)));
   const [autoBg, setAuto] = useState(autoBgEnabled()); const [dl, setDl] = useState<{ q?: BgQuality; pct: number }>({ pct: 0 }); const [, bump] = useState(0);
   const download = async (q: BgQuality) => { setDl({ q, pct: 0 }); try { await preloadBg(q, (p) => setDl({ q, pct: p.pct })); toast(t('Model downloaded')); } catch (e) { toast((e as Error).message); } setDl({ pct: 0 }); bump((x) => x + 1); };
 
@@ -81,6 +84,17 @@ export default function Settings() {
             <Btn kind="line" className="flex-1" disabled={!!busy} onClick={() => file.current?.click()}><Upload size={17} />{t('Restore')}</Btn>
           </div>
           <input ref={file} type="file" accept=".zip,application/zip" hidden onChange={(e) => pick(e.target.files?.[0])} />
+        </S>
+        <S t={t('Preferred Model')}>
+          <div className="grid grid-cols-3 gap-2">
+            {MODELS.map((m) => (
+              <button key={m.id} onClick={() => { setModel(m.id); setPref('model', m.id); }} aria-pressed={model === m.id} className="text-left">
+                <img src={modelSrc(m.id)} alt={t(m.label)} className={`w-full aspect-[2/3] object-contain bg-[#F1EEE8] ${model === m.id ? 'ring-2 ring-ink' : 'opacity-90'}`} />
+                <div className="text-[11px] leading-tight mt-1">{t(m.label)}</div>
+              </button>
+            ))}
+          </div>
+          <p className="text-[12px] text-mute mt-3">{t('Clothes are fitted to the model’s body automatically. Colours and patterns stay exact; there is no draping or folds. Adjust any piece and it is remembered.')}</p>
         </S>
         <S t={t('Photos')}>
           <label className="flex items-center justify-between gap-4 mb-2 text-[14px]">
